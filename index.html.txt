@@ -1124,8 +1124,3 @@ renderOverview();
 </script>
 </body>
 </html>
-
-
-
-
-/mnt/user-data/outputs/coaching-app.html
