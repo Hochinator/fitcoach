@@ -1,0 +1,1131 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FitCoach">
+<title>FitCoach Pro</title>
+<style>
+  :root {
+    --rose: #C8788A;
+    --rose-light: #F2D4DA;
+    --rose-pale: #FBF0F2;
+    --sage: #7EA67A;
+    --sage-light: #D4EAD2;
+    --cream: #FAF8F5;
+    --charcoal: #2E2E2E;
+    --mid: #666;
+    --muted: #999;
+    --border: #E8E0E3;
+    --white: #fff;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-lg: 0 6px 28px rgba(0,0,0,0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  #topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  #topbar .logo {
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--rose);
+    letter-spacing: -0.5px;
+  }
+  #topbar .logo span { color: var(--charcoal); }
+  #topbar .nav-btns { display: flex; gap: 10px; }
+  .btn {
+    padding: 8px 18px; border-radius: 30px; border: none;
+    font-size: 0.88rem; font-weight: 600; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-rose { background: var(--rose); color: #fff; }
+  .btn-rose:hover { background: #b5677a; }
+  .btn-outline {
+    background: transparent; border: 1.5px solid var(--rose);
+    color: var(--rose);
+  }
+  .btn-outline:hover { background: var(--rose-pale); }
+  .btn-sage { background: var(--sage); color: #fff; }
+  .btn-sage:hover { background: #6a9067; }
+  .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+  .btn-danger { background: #e57373; color: #fff; }
+  .btn-danger:hover { background: #c62828; }
+
+  /* ── VIEWS ── */
+  .view { display: none; padding: 28px 20px; max-width: 1100px; margin: 0 auto; }
+  .view.active { display: block; }
+
+  /* ── COACH OVERVIEW ── */
+  .page-title {
+    font-size: 1.6rem; font-weight: 700; margin-bottom: 6px;
+    color: var(--charcoal);
+  }
+  .page-sub { color: var(--muted); font-size: 0.95rem; margin-bottom: 28px; }
+
+  .client-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+  .client-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow);
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .client-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .client-card .avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--rose-light);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; font-weight: 700; color: var(--rose);
+    margin-bottom: 14px;
+  }
+  .client-card h3 { font-size: 1.05rem; font-weight: 700; }
+  .client-card p { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .client-card .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 20px;
+    font-size: 0.75rem; font-weight: 600; margin-top: 10px;
+    background: var(--sage-light); color: var(--sage);
+  }
+  .add-client-card {
+    border: 2px dashed var(--border);
+    background: transparent;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px; min-height: 160px;
+    cursor: pointer; transition: all .2s;
+    border-radius: var(--radius);
+  }
+  .add-client-card:hover { border-color: var(--rose); background: var(--rose-pale); }
+  .add-client-card .plus { font-size: 2rem; color: var(--rose); }
+  .add-client-card span { color: var(--muted); font-size: 0.9rem; }
+
+  /* ── MODAL ── */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: var(--radius);
+    padding: 32px; width: min(520px, 95vw);
+    box-shadow: var(--shadow-lg); max-height: 90vh; overflow-y: auto;
+  }
+  .modal h2 { font-size: 1.2rem; margin-bottom: 22px; color: var(--charcoal); }
+  .form-row { margin-bottom: 16px; }
+  .form-row label { display: block; font-size: 0.83rem; font-weight: 600; color: var(--mid); margin-bottom: 5px; }
+  .form-row input, .form-row select {
+    width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.95rem;
+    background: var(--cream); transition: border .2s;
+    color: var(--charcoal);
+  }
+  .form-row input:focus, .form-row select:focus {
+    outline: none; border-color: var(--rose);
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+
+  /* ── CLIENT DASHBOARD ── */
+  #dash-header {
+    background: var(--white); border-radius: var(--radius);
+    padding: 24px 28px; margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+  #dash-greeting { font-size: 1.8rem; font-weight: 700; margin-bottom: 6px; }
+  #dash-greeting span { color: var(--rose); }
+  .stats-row {
+    display: flex; gap: 18px; flex-wrap: wrap; margin-top: 16px;
+  }
+  .stat-pill {
+    background: var(--rose-pale); border-radius: 30px;
+    padding: 8px 18px; font-size: 0.88rem; font-weight: 600;
+    color: var(--rose);
+  }
+  .stat-pill span { color: var(--charcoal); }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .tab-btn {
+    padding: 9px 20px; border-radius: 30px; border: 1.5px solid var(--border);
+    background: var(--white); color: var(--mid); font-size: 0.88rem;
+    font-weight: 600; cursor: pointer; transition: all .2s;
+  }
+  .tab-btn.active {
+    background: var(--rose); color: #fff; border-color: var(--rose);
+  }
+  .tab-btn:hover:not(.active) { border-color: var(--rose); color: var(--rose); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── WEEK CALENDAR ── */
+  .week-nav {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+  }
+  .week-nav h3 { font-size: 1rem; font-weight: 700; flex: 1; }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+  }
+  .day-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 14px 10px; box-shadow: var(--shadow);
+    cursor: pointer; transition: all .2s;
+    border: 2px solid transparent;
+    min-height: 160px;
+    position: relative;
+  }
+  .day-card:hover { border-color: var(--rose); }
+  .day-card.today { border-color: var(--rose); }
+  .day-card.goal-met { background: var(--sage-light); border-color: var(--sage); }
+  .day-card.menstruation::after {
+    content: '🩸';
+    position: absolute; top: 6px; right: 8px; font-size: 0.85rem;
+  }
+  .day-card .day-name {
+    font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .day-card .day-num {
+    font-size: 1.2rem; font-weight: 700; margin-bottom: 10px;
+  }
+  .day-card .day-stat {
+    font-size: 0.72rem; color: var(--mid); margin-bottom: 3px;
+  }
+  .day-card .day-stat strong { color: var(--charcoal); }
+
+  /* ── DAY ENTRY PANEL ── */
+  .entry-panel {
+    background: var(--white); border-radius: var(--radius);
+    padding: 26px; box-shadow: var(--shadow); margin-top: 20px;
+  }
+  .entry-panel h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; }
+
+  .section-block {
+    background: var(--rose-pale); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 14px;
+  }
+  .section-block h4 {
+    font-size: 0.82rem; font-weight: 700; color: var(--rose);
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px;
+  }
+  .input-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .input-group { flex: 1; min-width: 100px; }
+  .input-group label {
+    display: block; font-size: 0.78rem; font-weight: 600;
+    color: var(--mid); margin-bottom: 5px;
+  }
+  .input-group input, .input-group textarea, .input-group select {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 0.93rem;
+    background: var(--white); transition: border .2s;
+    color: var(--charcoal);
+  }
+  .input-group input:focus, .input-group textarea:focus {
+    outline: none; border-color: var(--rose);
+  }
+  .input-group textarea { resize: vertical; min-height: 60px; }
+
+  /* Macro bars */
+  .macro-bar-wrap { margin-top: 10px; }
+  .macro-bar-label {
+    display: flex; justify-content: space-between;
+    font-size: 0.8rem; margin-bottom: 4px;
+  }
+  .macro-bar { height: 8px; border-radius: 10px; background: var(--border); overflow: hidden; }
+  .macro-bar-fill { height: 100%; border-radius: 10px; transition: width .4s; }
+  .macro-bar-fill.protein { background: var(--rose); }
+  .macro-bar-fill.fat { background: #e8a87c; }
+  .macro-bar-fill.carbs { background: #7ab8c8; }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px; margin-bottom: 20px;
+  }
+  .summary-card {
+    background: var(--white); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .summary-card .sc-label {
+    font-size: 0.78rem; color: var(--muted); font-weight: 600;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .summary-card .sc-val {
+    font-size: 1.5rem; font-weight: 700; color: var(--charcoal);
+  }
+  .summary-card .sc-diff {
+    font-size: 0.82rem; margin-top: 4px; font-weight: 600;
+  }
+  .diff-down { color: var(--sage); }
+  .diff-up { color: #e57373; }
+
+  /* ── CHART ── */
+  .chart-wrap {
+    background: var(--white); border-radius: var(--radius);
+    padding: 24px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .chart-wrap h4 { font-size: 1rem; font-weight: 700; margin-bottom: 18px; }
+  canvas { max-width: 100%; }
+
+  /* ── MONTH CALENDAR ── */
+  .month-nav {
+    display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+  }
+  .month-nav h3 { font-size: 1rem; font-weight: 700; flex: 1; }
+  .month-grid-header {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 4px; margin-bottom: 6px;
+  }
+  .month-grid-header span {
+    text-align: center; font-size: 0.75rem; font-weight: 700;
+    color: var(--muted); text-transform: uppercase;
+  }
+  .month-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+  }
+  .month-cell {
+    aspect-ratio: 1; border-radius: var(--radius-sm);
+    background: var(--white); display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer; transition: all .2s; border: 1.5px solid transparent;
+    position: relative; box-shadow: var(--shadow);
+  }
+  .month-cell:hover { border-color: var(--rose); }
+  .month-cell.today { border-color: var(--rose); font-weight: 700; }
+  .month-cell.goal-met { background: var(--sage-light); }
+  .month-cell.menstruation::after {
+    content: '🩸'; font-size: 0.6rem; position: absolute; bottom: 3px;
+  }
+  .month-cell.other-month { opacity: .35; }
+  .month-cell span { font-size: 0.82rem; font-weight: 600; }
+
+  /* Coach badge */
+  .coach-only {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: #fff3cd; color: #856404;
+    padding: 3px 10px; border-radius: 20px; font-size: 0.75rem;
+    font-weight: 700; margin-left: 8px;
+  }
+
+  /* ── WATER ── */
+  .water-suggestion {
+    background: linear-gradient(135deg, #e3f4f8, #cce8ef);
+    border-radius: var(--radius); padding: 16px 20px;
+    display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+  }
+  .water-suggestion .droplet { font-size: 1.8rem; }
+  .water-suggestion p { font-size: 0.9rem; color: #2a6e80; }
+  .water-suggestion strong { font-size: 1.2rem; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--rose-light); border-radius: 10px; }
+
+  @media(max-width:700px) {
+    .week-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div id="topbar">
+  <div class="logo">Fit<span>Coach</span> Pro</div>
+  <div class="nav-btns">
+    <button class="btn btn-outline btn-sm" id="btn-switch-role">Als Klientin anmelden</button>
+    <button class="btn btn-rose btn-sm" id="btn-overview" style="display:none">Übersicht</button>
+  </div>
+</div>
+
+<!-- COACH OVERVIEW VIEW -->
+<div class="view active" id="view-overview">
+  <div class="page-title">Meine Klientinnen</div>
+  <div class="page-sub">Wähle eine Klientin aus oder lege eine neue an.</div>
+  <div class="client-grid" id="client-grid">
+    <div class="add-client-card" onclick="openAddClient()">
+      <div class="plus">+</div>
+      <span>Neue Klientin anlegen</span>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENT DASHBOARD VIEW -->
+<div class="view" id="view-dashboard">
+  <div id="dash-header">
+    <div id="dash-greeting">Hallo, <span id="client-name-display">—</span> 👋</div>
+    <div id="client-meta" style="font-size:0.9rem;color:var(--muted);margin-top:6px;"></div>
+    <div class="stats-row" id="dash-stats"></div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('week')">📅 Woche</button>
+    <button class="tab-btn" onclick="switchTab('month')">🗓️ Monat</button>
+    <button class="tab-btn" onclick="switchTab('weight')">⚖️ Gewichtsverlauf</button>
+    <button class="tab-btn" onclick="switchTab('summary')">📊 Zusammenfassung</button>
+    <button class="tab-btn" id="tab-settings-btn" onclick="switchTab('settings')">⚙️ Einstellungen</button>
+  </div>
+
+  <!-- WEEK TAB -->
+  <div class="tab-content active" id="tab-week">
+    <div class="week-nav">
+      <button class="btn btn-outline btn-sm" onclick="changeWeek(-1)">← Vorwoche</button>
+      <h3 id="week-label"></h3>
+      <button class="btn btn-outline btn-sm" onclick="changeWeek(1)">Nächste Woche →</button>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+
+    <!-- Day entry -->
+    <div class="entry-panel" id="entry-panel">
+      <h3 id="entry-day-title">Eintrag für — <span id="coach-only-badge" class="coach-only">🔒 Coach</span></h3>
+
+      <!-- Makros -->
+      <div class="section-block">
+        <h4>🥗 Makros & Kalorien</h4>
+        <div id="targets-display" style="font-size:0.82rem;color:var(--mid);margin-bottom:12px;"></div>
+        <div class="input-row">
+          <div class="input-group">
+            <label>Kalorien (kcal)</label>
+            <input type="number" step="0.1" id="inp-kcal" placeholder="z.B. 1800" onchange="saveDay()">
+          </div>
+          <div class="input-group">
+            <label>Protein (g)</label>
+            <input type="number" step="0.1" id="inp-protein" placeholder="z.B. 140" onchange="saveDay()">
+          </div>
+          <div class="input-group">
+            <label>Fett (g)</label>
+            <input type="number" step="0.1" id="inp-fat" placeholder="z.B. 60" onchange="saveDay()">
+          </div>
+          <div class="input-group">
+            <label>Kohlenhydrate (g)</label>
+            <input type="number" step="0.1" id="inp-carbs" placeholder="z.B. 200" onchange="saveDay()">
+          </div>
+        </div>
+        <div class="macro-bar-wrap" id="macro-bars"></div>
+      </div>
+
+      <!-- Wasser -->
+      <div class="water-suggestion" id="water-block">
+        <div class="droplet">💧</div>
+        <div>
+          <p>Empfohlene Tagesmenge: <strong id="water-rec">—</strong></p>
+          <div class="input-group" style="margin-top:8px;">
+            <label>Tatsächlich getrunken (Liter)</label>
+            <input type="number" step="0.1" id="inp-water" placeholder="z.B. 2.5" onchange="saveDay()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Körper & Fitness -->
+      <div class="section-block">
+        <h4>📊 Körper & Fitness</h4>
+        <div class="input-row">
+          <div class="input-group">
+            <label>Gewicht (kg)</label>
+            <input type="number" step="0.1" id="inp-weight" placeholder="z.B. 65.5" onchange="saveDay()">
+          </div>
+          <div class="input-group">
+            <label>Schritte</label>
+            <input type="number" step="1" id="inp-steps" placeholder="z.B. 8000" onchange="saveDay()">
+          </div>
+          <div class="input-group">
+            <label>Schlaf (Stunden)</label>
+            <input type="number" step="0.5" id="inp-sleep" placeholder="z.B. 7.5" onchange="saveDay()">
+          </div>
+          <div class="input-group">
+            <label>Energielevel (1–10)</label>
+            <input type="number" min="1" max="10" step="1" id="inp-energy" placeholder="1–10" onchange="saveDay()">
+          </div>
+        </div>
+      </div>
+
+      <!-- Menstruation -->
+      <div class="section-block">
+        <h4>🩸 Menstruation</h4>
+        <div class="input-row">
+          <div class="input-group">
+            <label>Zyklustag</label>
+            <select id="inp-mens" onchange="saveDay()">
+              <option value="">— kein Eintrag —</option>
+              <option value="period">Periode</option>
+              <option value="ovulation">Eisprung</option>
+              <option value="pms">PMS-Phase</option>
+              <option value="follicular">Follikelphase</option>
+              <option value="luteal">Lutealphase</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notizen -->
+      <div class="section-block">
+        <h4>📝 Freie Notizen</h4>
+        <div class="input-group">
+          <textarea id="inp-notes" placeholder="Hier kannst du alles eintragen..." onchange="saveDay()"></textarea>
+        </div>
+      </div>
+
+      <div style="text-align:right;margin-top:10px;">
+        <button class="btn btn-sage" onclick="saveDay()">✓ Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONTH TAB -->
+  <div class="tab-content" id="tab-month">
+    <div class="month-nav">
+      <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">← Vormonat</button>
+      <h3 id="month-label"></h3>
+      <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">Nächster Monat →</button>
+    </div>
+    <div class="month-grid-header">
+      <span>Mo</span><span>Di</span><span>Mi</span><span>Do</span>
+      <span>Fr</span><span>Sa</span><span>So</span>
+    </div>
+    <div class="month-grid" id="month-grid"></div>
+  </div>
+
+  <!-- WEIGHT CHART TAB -->
+  <div class="tab-content" id="tab-weight">
+    <div class="chart-wrap">
+      <h4>⚖️ Gewichtsverlauf – langfristig</h4>
+      <canvas id="weightChart" height="300"></canvas>
+    </div>
+  </div>
+
+  <!-- SUMMARY TAB -->
+  <div class="tab-content" id="tab-summary">
+    <div class="week-nav" style="margin-bottom:18px;">
+      <button class="btn btn-outline btn-sm" onclick="changeSummaryWeek(-1)">← Vorwoche</button>
+      <h3 id="summary-week-label"></h3>
+      <button class="btn btn-outline btn-sm" onclick="changeSummaryWeek(1)">Nächste Woche →</button>
+    </div>
+    <div class="summary-row" id="summary-cards"></div>
+  </div>
+
+  <!-- SETTINGS TAB (Coach only) -->
+  <div class="tab-content" id="tab-settings">
+    <div class="entry-panel">
+      <h3>⚙️ Klientin konfigurieren <span class="coach-only">🔒 Nur Coach</span></h3>
+
+      <div class="section-block">
+        <h4>Persönliche Daten</h4>
+        <div class="form-grid">
+          <div class="form-row"><label>Name</label><input type="text" id="set-name"></div>
+          <div class="form-row"><label>Größe (cm)</label><input type="number" step="0.1" id="set-height"></div>
+          <div class="form-row"><label>Startgewicht (kg)</label><input type="number" step="0.1" id="set-startweight"></div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h4>Tagesziele</h4>
+        <div class="form-grid">
+          <div class="form-row"><label>Kalorien (kcal/Tag)</label><input type="number" step="1" id="set-kcal"></div>
+          <div class="form-row"><label>Protein (g/Tag)</label><input type="number" step="0.1" id="set-protein"></div>
+          <div class="form-row"><label>Fett (g/Tag)</label><input type="number" step="0.1" id="set-fat"></div>
+          <div class="form-row"><label>Kohlenhydrate (g/Tag)</label><input type="number" step="0.1" id="set-carbs"></div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--muted);margin-top:8px;">
+          Spielraum: Kalorien ±200 kcal · Protein ±20 g · Fett ±10 g · KH ±30 g
+        </p>
+      </div>
+
+      <div style="text-align:right;margin-top:10px;">
+        <button class="btn btn-rose" onclick="saveSettings()">Einstellungen speichern</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ADD CLIENT MODAL -->
+<div class="modal-bg" id="modal-add">
+  <div class="modal">
+    <h2>✨ Neue Klientin anlegen</h2>
+    <div class="form-row"><label>Name *</label><input type="text" id="nc-name" placeholder="z.B. Sophie Meier"></div>
+    <div class="form-grid">
+      <div class="form-row"><label>Größe (cm)</label><input type="number" step="0.1" id="nc-height" placeholder="170"></div>
+      <div class="form-row"><label>Startgewicht (kg)</label><input type="number" step="0.1" id="nc-startweight" placeholder="68"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Kalorien-Ziel (kcal)</label><input type="number" id="nc-kcal" placeholder="1800"></div>
+      <div class="form-row"><label>Protein-Ziel (g)</label><input type="number" id="nc-protein" placeholder="140"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row"><label>Fett-Ziel (g)</label><input type="number" id="nc-fat" placeholder="65"></div>
+      <div class="form-row"><label>KH-Ziel (g)</label><input type="number" id="nc-carbs" placeholder="180"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-add')">Abbrechen</button>
+      <button class="btn btn-rose" onclick="createClient()">Anlegen</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ── DATA STORE ──────────────────────────────────────────────────────────────
+let DB = JSON.parse(localStorage.getItem('fitcoach_db') || '{"clients":[]}');
+let currentClientId = null;
+let isCoach = true;
+let currentWeekOffset = 0;
+let summaryWeekOffset = 0;
+let currentMonthOffset = 0;
+let selectedDate = todayKey();
+let weightChart = null;
+
+function save() { localStorage.setItem('fitcoach_db', JSON.stringify(DB)); }
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function getClient() {
+  return DB.clients.find(c => c.id === currentClientId);
+}
+
+function getClientData(dateKey) {
+  const c = getClient();
+  if (!c.data) c.data = {};
+  if (!c.data[dateKey]) c.data[dateKey] = {};
+  return c.data[dateKey];
+}
+
+// ── WEEK HELPERS ─────────────────────────────────────────────────────────────
+function getWeekDates(offset=0) {
+  const today = new Date();
+  const day = today.getDay() === 0 ? 6 : today.getDay()-1;
+  const mon = new Date(today);
+  mon.setDate(today.getDate() - day + offset*7);
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(mon); d.setDate(mon.getDate()+i);
+    return d;
+  });
+}
+
+function fmtKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function fmtLabel(d) {
+  return d.toLocaleDateString('de-DE', {weekday:'short', day:'numeric', month:'short'});
+}
+
+// ── GOAL CHECK ───────────────────────────────────────────────────────────────
+function checkGoalMet(dateKey) {
+  const c = getClient(); if (!c) return false;
+  const d = c.data?.[dateKey];
+  if (!d) return false;
+  const g = c.goals || {};
+  const tol = { kcal:200, protein:20, fat:10, carbs:30 };
+  const checks = [];
+  if (g.kcal && d.kcal !== undefined && d.kcal !== '') {
+    checks.push(Math.abs(Number(d.kcal) - Number(g.kcal)) <= tol.kcal);
+  }
+  if (g.protein && d.protein !== undefined && d.protein !== '') {
+    checks.push(Math.abs(Number(d.protein) - Number(g.protein)) <= tol.protein);
+  }
+  if (g.fat && d.fat !== undefined && d.fat !== '') {
+    checks.push(Math.abs(Number(d.fat) - Number(g.fat)) <= tol.fat);
+  }
+  if (g.carbs && d.carbs !== undefined && d.carbs !== '') {
+    checks.push(Math.abs(Number(d.carbs) - Number(g.carbs)) <= tol.carbs);
+  }
+  return checks.length > 0 && checks.every(Boolean);
+}
+
+// ── RENDER OVERVIEW ──────────────────────────────────────────────────────────
+function renderOverview() {
+  const grid = document.getElementById('client-grid');
+  grid.innerHTML = `<div class="add-client-card" onclick="openAddClient()">
+    <div class="plus">+</div><span>Neue Klientin anlegen</span></div>`;
+  DB.clients.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'client-card';
+    const initials = c.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    div.innerHTML = `<div class="avatar">${initials}</div>
+      <h3>${c.name}</h3>
+      <p>${c.goals?.height ? c.goals.height+' cm · ' : ''}${c.goals?.startWeight ? c.goals.startWeight+' kg Start' : ''}</p>
+      <span class="badge">Aktiv</span>`;
+    div.onclick = () => openDashboard(c.id);
+    grid.appendChild(div);
+  });
+}
+
+// ── OPEN DASHBOARD ───────────────────────────────────────────────────────────
+function openDashboard(clientId) {
+  currentClientId = clientId;
+  currentWeekOffset = 0;
+  summaryWeekOffset = 0;
+  currentMonthOffset = 0;
+  selectedDate = todayKey();
+
+  showView('view-dashboard');
+  document.getElementById('btn-overview').style.display = 'inline-block';
+
+  const c = getClient();
+  document.getElementById('client-name-display').textContent = c.name;
+  document.getElementById('tab-settings-btn').style.display = isCoach ? '' : 'none';
+
+  const g = c.goals || {};
+  const meta = [];
+  if (g.height) meta.push(`📏 ${g.height} cm`);
+  if (g.startWeight) meta.push(`⚖️ Startgewicht: ${g.startWeight} kg`);
+  document.getElementById('client-meta').textContent = meta.join('  ·  ');
+
+  renderWeek();
+  loadDayEntry(selectedDate);
+  renderSummary();
+  renderSettingsForm();
+  renderMonthCalendar();
+  renderWeightChart();
+}
+
+// ── WEEK RENDER ──────────────────────────────────────────────────────────────
+function renderWeek() {
+  const dates = getWeekDates(currentWeekOffset);
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = '';
+  const c = getClient();
+  const [y1, m1, d1] = fmtKey(dates[0]).split('-');
+  const [y2, m2, d2] = fmtKey(dates[6]).split('-');
+  document.getElementById('week-label').textContent =
+    `${Number(d1)}.${Number(m1)}.${y1} – ${Number(d2)}.${Number(m2)}.${y2}`;
+
+  const days = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  dates.forEach((d, i) => {
+    const key = fmtKey(d);
+    const data = c.data?.[key] || {};
+    const goalMet = checkGoalMet(key);
+    const mens = data.menstruation === 'period';
+    const isToday = key === todayKey();
+
+    const card = document.createElement('div');
+    card.className = 'day-card' + (goalMet?' goal-met':'') + (isToday?' today':'') + (mens?' menstruation':'');
+    card.innerHTML = `
+      <div class="day-name">${days[i]}</div>
+      <div class="day-num">${d.getDate()}</div>
+      ${data.weight ? `<div class="day-stat">⚖️ <strong>${data.weight}</strong> kg</div>` : ''}
+      ${data.kcal ? `<div class="day-stat">🔥 <strong>${data.kcal}</strong> kcal</div>` : ''}
+      ${data.steps ? `<div class="day-stat">👣 <strong>${Number(data.steps).toLocaleString('de-DE')}</strong></div>` : ''}
+      ${data.sleep ? `<div class="day-stat">😴 <strong>${data.sleep}</strong>h</div>` : ''}
+      ${data.energy ? `<div class="day-stat">⚡ <strong>${data.energy}</strong>/10</div>` : ''}
+      ${data.menstruation ? `<div class="day-stat" style="color:#c8788a;">🩸 ${data.menstruation}</div>` : ''}
+    `;
+    card.onclick = () => { selectedDate = key; loadDayEntry(key); renderWeek(); };
+    if (key === selectedDate) card.style.borderColor = 'var(--rose)';
+    grid.appendChild(card);
+  });
+}
+
+function changeWeek(dir) { currentWeekOffset += dir; renderWeek(); }
+
+// ── DAY ENTRY ────────────────────────────────────────────────────────────────
+function loadDayEntry(dateKey) {
+  const c = getClient();
+  const d = c.data?.[dateKey] || {};
+  const g = c.goals || {};
+
+  const [y, m, day] = dateKey.split('-');
+  document.getElementById('entry-day-title').innerHTML =
+    `Eintrag für ${Number(day)}.${Number(m)}.${y}${isCoach ? ' <span class="coach-only">🔒 Coach</span>' : ''}`;
+
+  document.getElementById('inp-kcal').value = d.kcal ?? '';
+  document.getElementById('inp-protein').value = d.protein ?? '';
+  document.getElementById('inp-fat').value = d.fat ?? '';
+  document.getElementById('inp-carbs').value = d.carbs ?? '';
+  document.getElementById('inp-weight').value = d.weight ?? '';
+  document.getElementById('inp-steps').value = d.steps ?? '';
+  document.getElementById('inp-sleep').value = d.sleep ?? '';
+  document.getElementById('inp-energy').value = d.energy ?? '';
+  document.getElementById('inp-water').value = d.water ?? '';
+  document.getElementById('inp-mens').value = d.menstruation ?? '';
+  document.getElementById('inp-notes').value = d.notes ?? '';
+
+  // Targets display
+  const tg = document.getElementById('targets-display');
+  if (g.kcal) {
+    tg.innerHTML = `Ziele: <strong>${g.kcal}</strong> kcal · <strong>${g.protein||'—'}</strong>g Protein · <strong>${g.fat||'—'}</strong>g Fett · <strong>${g.carbs||'—'}</strong>g KH`;
+  } else {
+    tg.textContent = 'Keine Ziele gesetzt (Coach-Einstellungen)';
+  }
+
+  // Water recommendation (35ml/kg of current or start weight)
+  const w = d.weight || g.startWeight || 60;
+  const waterLiter = (w * 0.035).toFixed(1);
+  document.getElementById('water-rec').textContent = `${waterLiter} Liter`;
+
+  renderMacroBars(d, g);
+}
+
+function renderMacroBars(d, g) {
+  const wrap = document.getElementById('macro-bars');
+  if (!g.kcal) { wrap.innerHTML = ''; return; }
+  const total = (Number(d.protein||0)*4 + Number(d.fat||0)*9 + Number(d.carbs||0)*4) || 1;
+  const bars = [
+    { name:'Protein', key:'protein', cls:'protein', kcalPer:4 },
+    { name:'Fett', key:'fat', cls:'fat', kcalPer:9 },
+    { name:'Kohlenhydrate', key:'carbs', cls:'carbs', kcalPer:4 },
+  ];
+  wrap.innerHTML = bars.map(b => {
+    const val = Number(d[b.key]||0);
+    const pct = Math.round(val * b.kcalPer / total * 100);
+    const tgt = g[b.key] || 0;
+    return `<div class="macro-bar-wrap">
+      <div class="macro-bar-label">
+        <span>${b.name}: ${val}g</span>
+        <span>${pct}% · Ziel: ${tgt}g</span>
+      </div>
+      <div class="macro-bar"><div class="macro-bar-fill ${b.cls}" style="width:${Math.min(pct,100)}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function saveDay() {
+  const c = getClient();
+  if (!c.data) c.data = {};
+  if (!c.data[selectedDate]) c.data[selectedDate] = {};
+  const d = c.data[selectedDate];
+
+  d.kcal = document.getElementById('inp-kcal').value;
+  d.protein = document.getElementById('inp-protein').value;
+  d.fat = document.getElementById('inp-fat').value;
+  d.carbs = document.getElementById('inp-carbs').value;
+  d.weight = document.getElementById('inp-weight').value;
+  d.steps = document.getElementById('inp-steps').value;
+  d.sleep = document.getElementById('inp-sleep').value;
+  d.energy = document.getElementById('inp-energy').value;
+  d.water = document.getElementById('inp-water').value;
+  d.menstruation = document.getElementById('inp-mens').value;
+  d.notes = document.getElementById('inp-notes').value;
+
+  save();
+  renderWeek();
+  renderMacroBars(d, c.goals || {});
+  renderSummary();
+  renderMonthCalendar();
+  renderWeightChart();
+}
+
+// ── SUMMARY ──────────────────────────────────────────────────────────────────
+function renderSummary() {
+  const dates = getWeekDates(summaryWeekOffset);
+  const prevDates = getWeekDates(summaryWeekOffset - 1);
+  const c = getClient();
+
+  const [y1,m1,d1] = fmtKey(dates[0]).split('-');
+  const [y2,m2,d2] = fmtKey(dates[6]).split('-');
+  document.getElementById('summary-week-label').textContent =
+    `${Number(d1)}.${Number(m1)} – ${Number(d2)}.${Number(m2)}.${y2}`;
+
+  function avg(field) {
+    const vals = dates.map(d => Number(c.data?.[fmtKey(d)]?.[field]||0)).filter(v=>v>0);
+    return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1) : '—';
+  }
+  function avgPrev(field) {
+    const vals = prevDates.map(d => Number(c.data?.[fmtKey(d)]?.[field]||0)).filter(v=>v>0);
+    return vals.length ? (vals.reduce((a,b)=>a+b,0)/vals.length) : null;
+  }
+
+  const cards = [
+    { label:'Ø Gewicht', field:'weight', unit:'kg', diff:true },
+    { label:'Ø Kalorien', field:'kcal', unit:'kcal' },
+    { label:'Ø Protein', field:'protein', unit:'g' },
+    { label:'Ø Fett', field:'fat', unit:'g' },
+    { label:'Ø Kohlenhydrate', field:'carbs', unit:'g' },
+    { label:'Ø Schritte', field:'steps', unit:'' },
+    { label:'Ø Schlaf', field:'sleep', unit:'h' },
+    { label:'Ø Energielevel', field:'energy', unit:'/10' },
+  ];
+
+  const wrap = document.getElementById('summary-cards');
+  wrap.innerHTML = cards.map(card => {
+    const val = avg(card.field);
+    let diffHTML = '';
+    if (card.diff && val !== '—') {
+      const p = avgPrev(card.field);
+      if (p !== null) {
+        const diff = (Number(val) - p).toFixed(1);
+        const cls = Number(diff) < 0 ? 'diff-down' : 'diff-up';
+        const sign = Number(diff) > 0 ? '+' : '';
+        diffHTML = `<div class="sc-diff ${cls}">${sign}${diff} kg zur Vorwoche</div>`;
+      }
+    }
+    return `<div class="summary-card">
+      <div class="sc-label">${card.label}</div>
+      <div class="sc-val">${val}${val !== '—' ? card.unit : ''}</div>
+      ${diffHTML}
+    </div>`;
+  }).join('');
+}
+
+function changeSummaryWeek(dir) { summaryWeekOffset += dir; renderSummary(); }
+
+// ── SETTINGS ─────────────────────────────────────────────────────────────────
+function renderSettingsForm() {
+  const c = getClient(); const g = c.goals || {};
+  document.getElementById('set-name').value = c.name || '';
+  document.getElementById('set-height').value = g.height || '';
+  document.getElementById('set-startweight').value = g.startWeight || '';
+  document.getElementById('set-kcal').value = g.kcal || '';
+  document.getElementById('set-protein').value = g.protein || '';
+  document.getElementById('set-fat').value = g.fat || '';
+  document.getElementById('set-carbs').value = g.carbs || '';
+}
+
+function saveSettings() {
+  if (!isCoach) { alert('Nur der Coach kann die Einstellungen ändern!'); return; }
+  const c = getClient();
+  c.name = document.getElementById('set-name').value;
+  if (!c.goals) c.goals = {};
+  c.goals.height = document.getElementById('set-height').value;
+  c.goals.startWeight = document.getElementById('set-startweight').value;
+  c.goals.kcal = document.getElementById('set-kcal').value;
+  c.goals.protein = document.getElementById('set-protein').value;
+  c.goals.fat = document.getElementById('set-fat').value;
+  c.goals.carbs = document.getElementById('set-carbs').value;
+  save();
+  document.getElementById('client-name-display').textContent = c.name;
+  const meta = [];
+  if (c.goals.height) meta.push(`📏 ${c.goals.height} cm`);
+  if (c.goals.startWeight) meta.push(`⚖️ Startgewicht: ${c.goals.startWeight} kg`);
+  document.getElementById('client-meta').textContent = meta.join('  ·  ');
+  renderOverview();
+  renderWeek();
+  loadDayEntry(selectedDate);
+  alert('✓ Einstellungen gespeichert!');
+}
+
+// ── MONTH CALENDAR ───────────────────────────────────────────────────────────
+function renderMonthCalendar() {
+  const today = new Date();
+  const d = new Date(today.getFullYear(), today.getMonth() + currentMonthOffset, 1);
+  const year = d.getFullYear(); const month = d.getMonth();
+  document.getElementById('month-label').textContent =
+    d.toLocaleDateString('de-DE', {month:'long', year:'numeric'});
+
+  const firstDay = new Date(year, month, 1);
+  let startDow = firstDay.getDay() === 0 ? 6 : firstDay.getDay()-1;
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const prevDays = new Date(year, month, 0).getDate();
+  const c = getClient();
+  const grid = document.getElementById('month-grid');
+  grid.innerHTML = '';
+
+  let cells = [];
+  for (let i=startDow-1; i>=0; i--) {
+    cells.push({ day: prevDays-i, month: month-1, year, other: true });
+  }
+  for (let i=1; i<=daysInMonth; i++) {
+    cells.push({ day: i, month, year, other: false });
+  }
+  while (cells.length % 7 !== 0) {
+    cells.push({ day: cells.length - (startDow + daysInMonth) + 1, month: month+1, year, other: true });
+  }
+
+  cells.forEach(cell => {
+    const key = `${cell.year}-${String(cell.month+1).padStart(2,'0')}-${String(cell.day).padStart(2,'0')}`;
+    const goalMet = !cell.other && checkGoalMet(key);
+    const data = c.data?.[key] || {};
+    const mens = data.menstruation === 'period';
+    const isToday = key === todayKey();
+    const div = document.createElement('div');
+    div.className = 'month-cell' +
+      (cell.other ? ' other-month' : '') +
+      (goalMet ? ' goal-met' : '') +
+      (mens ? ' menstruation' : '') +
+      (isToday ? ' today' : '');
+    div.innerHTML = `<span>${cell.day}</span>`;
+    if (!cell.other) {
+      div.onclick = () => {
+        selectedDate = key;
+        currentWeekOffset = 0;
+        // find correct week offset
+        const dayDate = new Date(cell.year, cell.month, cell.day);
+        const todayDate = new Date();
+        const diff = Math.round((dayDate - todayDate) / (7*86400000));
+        currentWeekOffset = Math.floor(diff >= 0 ? diff/1 : diff/1);
+        // calc week offset properly
+        const dayOfWeek = dayDate.getDay() === 0 ? 6 : dayDate.getDay()-1;
+        const mondayOfThatWeek = new Date(dayDate);
+        mondayOfThatWeek.setDate(dayDate.getDate() - dayOfWeek);
+        const todayMon = new Date(todayDate);
+        const dow = todayDate.getDay() === 0 ? 6 : todayDate.getDay()-1;
+        todayMon.setDate(todayDate.getDate() - dow);
+        currentWeekOffset = Math.round((mondayOfThatWeek - todayMon)/(7*86400000));
+        switchTab('week');
+        renderWeek();
+        loadDayEntry(key);
+      };
+    }
+    grid.appendChild(div);
+  });
+}
+
+function changeMonth(dir) { currentMonthOffset += dir; renderMonthCalendar(); }
+
+// ── WEIGHT CHART ─────────────────────────────────────────────────────────────
+function renderWeightChart() {
+  const c = getClient(); if (!c.data) return;
+  const entries = Object.entries(c.data)
+    .filter(([k,v]) => v.weight)
+    .sort(([a],[b]) => a.localeCompare(b));
+
+  if (!entries.length) return;
+
+  const labels = entries.map(([k]) => {
+    const [y,m,d] = k.split('-');
+    return `${Number(d)}.${Number(m)}.${y}`;
+  });
+  const values = entries.map(([,v]) => Number(v.weight));
+
+  if (weightChart) { weightChart.destroy(); weightChart = null; }
+
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  weightChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Gewicht (kg)',
+        data: values,
+        borderColor: '#C8788A',
+        backgroundColor: 'rgba(200,120,138,0.12)',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#C8788A',
+        pointRadius: 4,
+        fill: true,
+        tension: 0.35,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} kg` } }
+      },
+      scales: {
+        x: { grid: { color: '#f0e8eb' }, ticks: { maxTicksLimit: 12, font: { size: 11 } } },
+        y: {
+          grid: { color: '#f0e8eb' },
+          ticks: { font: { size: 11 }, callback: v => v + ' kg' }
+        }
+      }
+    }
+  });
+}
+
+// ── ROLE SWITCH ───────────────────────────────────────────────────────────────
+document.getElementById('btn-switch-role').onclick = function() {
+  isCoach = !isCoach;
+  this.textContent = isCoach ? 'Als Klientin anmelden' : 'Als Coach anmelden';
+  document.getElementById('tab-settings-btn').style.display = isCoach ? '' : 'none';
+  if (currentClientId) loadDayEntry(selectedDate);
+};
+
+document.getElementById('btn-overview').onclick = () => {
+  showView('view-overview');
+  document.getElementById('btn-overview').style.display = 'none';
+  renderOverview();
+};
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  const btns = document.querySelectorAll('.tab-btn');
+  const map = { week:0, month:1, weight:2, summary:3, settings:4 };
+  if (btns[map[id]]) btns[map[id]].classList.add('active');
+  if (id === 'weight') renderWeightChart();
+  if (id === 'month') renderMonthCalendar();
+  if (id === 'summary') renderSummary();
+}
+
+// ── MODALS ───────────────────────────────────────────────────────────────────
+function openAddClient() {
+  if (!isCoach) { alert('Nur der Coach kann Klientinnen anlegen!'); return; }
+  ['nc-name','nc-height','nc-startweight','nc-kcal','nc-protein','nc-fat','nc-carbs']
+    .forEach(id => document.getElementById(id).value = '');
+  openModal('modal-add');
+}
+
+function createClient() {
+  const name = document.getElementById('nc-name').value.trim();
+  if (!name) { alert('Bitte einen Namen eingeben!'); return; }
+  const client = {
+    id: 'c' + Date.now(),
+    name,
+    goals: {
+      height: document.getElementById('nc-height').value,
+      startWeight: document.getElementById('nc-startweight').value,
+      kcal: document.getElementById('nc-kcal').value,
+      protein: document.getElementById('nc-protein').value,
+      fat: document.getElementById('nc-fat').value,
+      carbs: document.getElementById('nc-carbs').value,
+    },
+    data: {}
+  };
+  DB.clients.push(client);
+  save();
+  closeModal('modal-add');
+  renderOverview();
+  openDashboard(client.id);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── VIEWS ────────────────────────────────────────────────────────────────────
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+renderOverview();
+</script>
+</body>
+</html>
+
+
+
+
+/mnt/user-data/outputs/coaching-app.html
